@@ -18,16 +18,25 @@ const App: React.FC = () => {
 
       <div className="container mt-4 mb-5 pb-5">
         <Routes>
+          {/* Shipment List */}
           <Route
             path="/"
             element={<ListShipmentComponent />}
           />
 
+          {/* Add Shipment */}
           <Route
             path="/add-shipment"
             element={<ShipmentFormComponent />}
           />
 
+          {/* Update Shipment */}
+          <Route
+            path="/update-shipment/:id"
+            element={<ShipmentFormComponent />}
+          />
+
+          {/* Page Not Found */}
           <Route
             path="*"
             element={

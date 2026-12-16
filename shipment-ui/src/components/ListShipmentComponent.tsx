@@ -1,8 +1,15 @@
+
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getShipments } from '../services/ShipmentService';
+
+import {
+  deleteShipment,
+  getShipments
+} from '../services/ShipmentService';
+
 import type { Shipment } from '../types/Shipment';
 
+// Status badge colors
 const badgeClass = (status: string): string => {
   if (status === 'DELIVERED') {
     return 'bg-success';
@@ -19,14 +26,9 @@ const ListShipmentComponent: React.FC = () => {
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Navigation
   const navigate = useNavigate();
 
-  const handleAddShipment = () => {
-    navigate('/add-shipment');
-  };
-
-  // Fetch shipments from backend
+  // Fetch all shipments
   useEffect(() => {
     const fetchShipments = async () => {
       try {
@@ -44,6 +46,38 @@ const ListShipmentComponent: React.FC = () => {
 
     fetchShipments();
   }, []);
+
+  // Navigate to Add Shipment form
+  const handleAddShipment = () => {
+    navigate('/add-shipment');
+  };
+
+  // Navigate to Update Shipment form
+  const handleUpdate = (id: string) => {
+    navigate(`/update-shipment/${id}`);
+  };
+
+  // Delete a shipment
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this shipment?')) {
+      return;
+    }
+
+    try {
+      await deleteShipment(id);
+
+      // Remove deleted shipment from the list
+      setShipments((prev) =>
+        prev.filter((shipment) => shipment.id !== id)
+      );
+
+      setErrorMessage('');
+    } catch (error) {
+      console.error('Failed to delete shipment:', error);
+
+      setErrorMessage('Could not delete the shipment.');
+    }
+  };
 
   return (
     <div>
@@ -87,6 +121,7 @@ const ListShipmentComponent: React.FC = () => {
                   <th>Receiver</th>
                   <th>Destination</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -94,15 +129,35 @@ const ListShipmentComponent: React.FC = () => {
                 {shipments.map((shipment) => (
                   <tr key={shipment.id}>
                     <td>{shipment.id}</td>
+
                     <td>{shipment.senderName}</td>
+
                     <td>{shipment.receiverName}</td>
+
                     <td>{shipment.destination}</td>
+
                     <td>
                       <span
                         className={`badge ${badgeClass(shipment.status)}`}
                       >
                         {shipment.status}
                       </span>
+                    </td>
+
+                    <td>
+                      <button
+                        className="btn btn-warning btn-sm me-2"
+                        onClick={() => handleUpdate(shipment.id)}
+                      >
+                        Update
+                      </button>
+
+                      <button
+                        className="btn btn-danger btn-sm"
+                        onClick={() => handleDelete(shipment.id)}
+                      >
+                        Delete
+                      </button>
                     </td>
                   </tr>
                 ))}

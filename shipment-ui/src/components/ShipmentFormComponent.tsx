@@ -1,9 +1,19 @@
 
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import {
+  useNavigate,
+  useParams
+} from 'react-router-dom';
+
 import { STATUS_OPTIONS } from '../data/statuses';
+
+import {
+  addShipment,
+  getShipmentById,
+  updateShipment
+} from '../services/ShipmentService';
+
 import type { ShipmentInput } from '../types/Shipment';
-import { addShipment } from '../services/ShipmentService';
 
 const ShipmentFormComponent: React.FC = () => {
   const [formData, setFormData] = useState<ShipmentInput>({
@@ -14,8 +24,37 @@ const ShipmentFormComponent: React.FC = () => {
   });
 
   const [errorMessage, setErrorMessage] = useState('');
+
   const navigate = useNavigate();
 
+  // Read ID from URL
+  const { id } = useParams<{ id: string }>();
+
+  // Load existing shipment when ID is available
+  useEffect(() => {
+    if (id) {
+      const fetchShipment = async () => {
+        try {
+          const shipment = await getShipmentById(id);
+
+          setFormData({
+            senderName: shipment.senderName,
+            receiverName: shipment.receiverName,
+            destination: shipment.destination,
+            status: shipment.status,
+          });
+        } catch (error) {
+          console.error('Failed to load shipment:', error);
+
+          setErrorMessage('Could not load the shipment.');
+        }
+      };
+
+      fetchShipment();
+    }
+  }, [id]);
+
+  // Handle input changes
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -27,7 +66,7 @@ const ShipmentFormComponent: React.FC = () => {
     }));
   };
 
-  // Submit shipment to backend API
+  // Handle Add and Update
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
@@ -43,12 +82,18 @@ const ShipmentFormComponent: React.FC = () => {
     }
 
     try {
-      await addShipment(formData);
+      if (id) {
+        // Update existing shipment
+        await updateShipment(id, formData);
+      } else {
+        // Add new shipment
+        await addShipment(formData);
+      }
 
-      // Navigate only after successful saving
+      // Navigate after successful save
       navigate('/');
     } catch (error) {
-      console.error('Failed to add shipment:', error);
+      console.error('Failed to save shipment:', error);
 
       setErrorMessage(
         'An error occurred while saving the shipment.'
@@ -60,7 +105,9 @@ const ShipmentFormComponent: React.FC = () => {
     <div className="container mt-4">
       <div className="card shadow">
         <div className="card-header bg-primary text-white">
-          <h3 className="mb-0">Add Shipment</h3>
+          <h3 className="mb-0">
+            {id ? 'Update Shipment' : 'Add Shipment'}
+          </h3>
         </div>
 
         <div className="card-body">
@@ -74,6 +121,7 @@ const ShipmentFormComponent: React.FC = () => {
             {/* Sender Name */}
             <div className="mb-3">
               <label className="form-label">Sender Name</label>
+
               <input
                 type="text"
                 name="senderName"
@@ -88,6 +136,7 @@ const ShipmentFormComponent: React.FC = () => {
             {/* Receiver Name */}
             <div className="mb-3">
               <label className="form-label">Receiver Name</label>
+
               <input
                 type="text"
                 name="receiverName"
@@ -102,6 +151,7 @@ const ShipmentFormComponent: React.FC = () => {
             {/* Destination */}
             <div className="mb-3">
               <label className="form-label">Destination</label>
+
               <input
                 type="text"
                 name="destination"
@@ -116,6 +166,7 @@ const ShipmentFormComponent: React.FC = () => {
             {/* Status */}
             <div className="mb-3">
               <label className="form-label">Status</label>
+
               <select
                 name="status"
                 className="form-select"
@@ -130,10 +181,12 @@ const ShipmentFormComponent: React.FC = () => {
               </select>
             </div>
 
+            {/* Submit Button */}
             <button type="submit" className="btn btn-success">
-              Add Shipment
+              {id ? 'Update Shipment' : 'Add Shipment'}
             </button>
 
+            {/* Cancel Button */}
             <button
               type="button"
               className="btn btn-secondary ms-2"
