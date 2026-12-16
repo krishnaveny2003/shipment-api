@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STATUS_OPTIONS } from '../data/statuses';
 import type { ShipmentInput } from '../types/Shipment';
+import { addShipment } from '../services/ShipmentService';
 
 const ShipmentFormComponent: React.FC = () => {
   const [formData, setFormData] = useState<ShipmentInput>({
@@ -15,7 +16,6 @@ const ShipmentFormComponent: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
 
-  // Handle input changes
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
@@ -25,15 +25,14 @@ const ShipmentFormComponent: React.FC = () => {
       ...prev,
       [name]: value,
     }));
-
-    setErrorMessage('');
   };
 
-  // Handle form submission
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  // Submit shipment to backend API
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
-    // Validate all fields
     if (
       !formData.senderName.trim() ||
       !formData.receiverName.trim() ||
@@ -43,10 +42,18 @@ const ShipmentFormComponent: React.FC = () => {
       return;
     }
 
-    // For Task 6.2, print data in the browser console
-    console.log('New Shipment:', formData);
+    try {
+      await addShipment(formData);
 
-    navigate('/');
+      // Navigate only after successful saving
+      navigate('/');
+    } catch (error) {
+      console.error('Failed to add shipment:', error);
+
+      setErrorMessage(
+        'An error occurred while saving the shipment.'
+      );
+    }
   };
 
   return (
