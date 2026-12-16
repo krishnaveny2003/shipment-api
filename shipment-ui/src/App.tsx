@@ -9,6 +9,7 @@ import {
 import Footer from './components/Footer';
 import Header from './components/Header';
 import ListShipmentComponent from './components/ListShipmentComponent';
+import ShipmentFormComponent from './components/ShipmentFormComponent';
 
 const App: React.FC = () => {
   return (
@@ -20,6 +21,11 @@ const App: React.FC = () => {
           <Route
             path="/"
             element={<ListShipmentComponent />}
+          />
+
+          <Route
+            path="/add-shipment"
+            element={<ShipmentFormComponent />}
           />
 
           <Route
