@@ -1,5 +1,5 @@
 
-package com.example.shipmentapi;
+package com.example.shipment_api;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

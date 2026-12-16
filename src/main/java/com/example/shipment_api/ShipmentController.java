@@ -1,5 +1,4 @@
-
-package com.example.shipmentapi;
+package com.example.shipment_api;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
