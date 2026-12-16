@@ -1,16 +1,18 @@
 
 import React from 'react';
+import Footer from './components/Footer';
+import Header from './components/Header';
 
 const App: React.FC = () => {
   return (
-    <div className="container mt-5">
-      <h1 className="text-primary">
-        Ceylon Swift Shipping
-      </h1>
+    <div>
+      <Header />
 
-      <p className="alert alert-success">
-        Bootstrap works
-      </p>
+      <div className="container mt-4 mb-5 pb-5">
+        <p>Page content goes here.</p>
+      </div>
+
+      <Footer />
     </div>
   );
 };
